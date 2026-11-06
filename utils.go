@@ -84,7 +84,7 @@ func getPriority(key string) int {
 	return 99
 }
 
-func BuildRichMessage(opt RichMessageOpt) gotgbot.InputRichMessage {
+func BuildRichMessage(opt RichMessageOpt, disableThumbnail bool) gotgbot.InputRichMessage {
 	inputRichBlocks := []gotgbot.InputRichBlock{}
 
 	if opt.VideoTitle != "" {
@@ -108,7 +108,7 @@ func BuildRichMessage(opt RichMessageOpt) gotgbot.InputRichMessage {
 		})
 	}
 
-	if opt.ThumbnailUrl != "" {
+	if opt.ThumbnailUrl != "" && !disableThumbnail {
 		inputRichBlocks = append(inputRichBlocks, gotgbot.InputRichBlockPhoto{
 			Photo: gotgbot.InputMediaPhoto{
 				Media: gotgbot.InputFileByURL(opt.ThumbnailUrl),

@@ -22,8 +22,7 @@ func (b *BotHelper) work(chatId int64, limiter *rate.Limiter, msg Message) {
 
 		fallback := func() {
 			limiter.Wait(b.ctx)
-			msg.caption.ThumbnailUrl = ""
-			inputRichMessage := BuildRichMessage(*msg.caption)
+			inputRichMessage := BuildRichMessage(*msg.caption, true)
 
 			_, err := b.mb.bot.bot.SendRichMessage(chatId, inputRichMessage, sendRichMessageOpts)
 			if err != nil {
@@ -37,7 +36,7 @@ func (b *BotHelper) work(chatId int64, limiter *rate.Limiter, msg Message) {
 
 		limiter.Wait(b.ctx)
 
-		inputRichMessage := BuildRichMessage(*msg.caption)
+		inputRichMessage := BuildRichMessage(*msg.caption, false)
 		_, err := b.mb.bot.bot.SendRichMessage(chatId, inputRichMessage, sendRichMessageOpts)
 		if err != nil {
 			log.Printf("failed to send message: %+v\n%+v", inputRichMessage, err)
