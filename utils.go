@@ -275,6 +275,9 @@ func BuildRichMessage(opt RichMessageOpt, disableThumbnail bool) gotgbot.InputRi
 	keys := slices.Collect(maps.Keys(opt.Localizations))
 	if len(opt.DefaultLanguage) > 0 {
 		preferedLocaleMap := make(map[string]struct{}, len(preferedLocaleList))
+		for i := range preferedLocaleList {
+			preferedLocaleMap[preferedLocaleList[i]] = struct{}{}
+		}
 		keys = slices.DeleteFunc(keys, func(k string) bool {
 			_, ok := preferedLocaleMap[k]
 			return k == opt.DefaultLanguage || !ok
