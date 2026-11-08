@@ -39,7 +39,7 @@ func (b *BotHelper) work(chatId int64, limiter *rate.Limiter, msg Message) {
 		inputRichMessage := BuildRichMessage(*msg.caption, false)
 		_, err := b.mb.bot.bot.SendRichMessage(chatId, inputRichMessage, sendRichMessageOpts)
 		if err != nil {
-			log.Printf("failed to send message: %+v\n%+v", inputRichMessage, err)
+			log.Printf("failed to send message: %+v %+v\n%+v", msg.caption.ThumbnailUrl, inputRichMessage, err)
 			fallback()
 			return
 		}
