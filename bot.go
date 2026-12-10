@@ -631,7 +631,6 @@ func (b *BotHelper) handleDebugCommand(bot *gotgbot.Bot, ctx *ext.Context) error
 	b.mb.wh.queue[videoId] = Queue{
 		threadId:      messageThreadId,
 		videoTitle:    "TEST TEST TEST",
-		videoUrl:      "https://www.youtube.com/watch?v=" + videoId,
 		channelName:   "TEST TEST TEST",
 		channelUrl:    "https://www.youtube.com/channel/UCuAXFkgsw1L7xaCfnd5JJOw",
 		publishedTime: time.Now().Format(time.RFC3339),

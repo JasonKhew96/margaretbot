@@ -22,7 +22,6 @@ import (
 type Queue struct {
 	threadId      int64
 	videoTitle    string
-	videoUrl      string
 	channelName   string
 	channelUrl    string
 	publishedTime string
@@ -66,11 +65,11 @@ func (s *WebhookHandler) processAPI() {
 	if err != nil {
 		log.Printf("failed to get video list: %v", err)
 
-		for _, q := range newQueue {
+		for videoId, q := range newQueue {
 			s.mb.bot.msgChannel <- Message{
 				caption: &RichMessageOpt{
+					VideoId:       videoId,
 					VideoTitle:    q.videoTitle,
-					VideoUrl:      q.videoUrl,
 					ChannelName:   q.channelName,
 					ChannelUrl:    q.channelUrl,
 					PublishedTime: q.publishedTime,
@@ -89,7 +88,6 @@ func (s *WebhookHandler) processAPI() {
 		}
 
 		videoTitle := video.Snippet.Title
-		videoUrl := fmt.Sprintf("https://www.youtube.com/watch?v=%s", videoId)
 		// thumbnailUrl := fmt.Sprintf("https://i.ytimg.com/vi/%s/maxresdefault.jpg", videoId)
 		videoDescription := video.Snippet.Description
 		var allowedRegion string
@@ -187,8 +185,8 @@ func (s *WebhookHandler) processAPI() {
 
 		msg := Message{
 			caption: &RichMessageOpt{
+				VideoId:            videoId,
 				VideoTitle:         videoTitle,
-				VideoUrl:           videoUrl,
 				ThumbnailUrl:       thumbnailUrl,
 				VideoDescription:   videoDescription,
 				VideoDuration:      video.ContentDetails.Duration,
@@ -387,7 +385,6 @@ func (s *WebhookHandler) handleWebhook(w http.ResponseWriter, r *http.Request) {
 		channelUri := feed.Entry.Author.URI
 		videoId := feed.Entry.VideoId
 		videoTitle := feed.Entry.Title
-		videoUrl := feed.Entry.Link.Href
 
 		// publishedTime, err := time.Parse("2006-01-02T15:04:05-07:00", feed.Entry.Published)
 		// if err != nil {
@@ -503,7 +500,6 @@ func (s *WebhookHandler) handleWebhook(w http.ResponseWriter, r *http.Request) {
 		s.queue[videoId] = Queue{
 			threadId:      threadIdInt,
 			videoTitle:    videoTitle,
-			videoUrl:      videoUrl,
 			channelName:   channelName,
 			channelUrl:    channelUri,
 			publishedTime: feed.Entry.Published,

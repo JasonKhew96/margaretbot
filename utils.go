@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"maps"
 	"net/http"
 	"slices"
@@ -43,8 +44,8 @@ func Text2ExpandableQuote(text string) string {
 }
 
 type RichMessageOpt struct {
+	VideoId            string
 	VideoTitle         string
-	VideoUrl           string
 	ThumbnailUrl       string
 	VideoDescription   string
 	VideoDuration      string
@@ -91,7 +92,7 @@ func BuildRichMessage(opt RichMessageOpt, disableThumbnail bool) gotgbot.InputRi
 		inputRichBlocks = append(inputRichBlocks, gotgbot.InputRichBlockSectionHeading{
 			Text: gotgbot.RichTextUrl{
 				Text: gotgbot.RichTextString(opt.VideoTitle),
-				Url:  opt.VideoUrl,
+				Url:  fmt.Sprintf("https://www.youtube.com/watch?v=%s", opt.VideoId),
 			},
 			Size: 3,
 		})
@@ -123,6 +124,10 @@ func BuildRichMessage(opt RichMessageOpt, disableThumbnail bool) gotgbot.InputRi
 			Url:  opt.ChannelUrl,
 		}, gotgbot.RichTextString("\n"))
 	}
+
+	richTextChannel = append(richTextChannel, gotgbot.RichTextString("ID: "), gotgbot.RichTextCode{
+		Text: gotgbot.RichTextString(opt.VideoId),
+	}, gotgbot.RichTextString("\n"))
 
 	if len(opt.ScheduledStartTime) > 0 {
 		richTextChannel = append(richTextChannel, gotgbot.RichTextString("首播时间: "))
