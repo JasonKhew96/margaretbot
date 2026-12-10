@@ -230,7 +230,7 @@ func (s *WebhookHandler) processAPI() {
 						log.Printf("failed to compile regex: %v", err)
 						continue
 					}
-					if re.MatchString(videoTitle) {
+					if re.MatchString(videoTitle) || video.Snippet.LiveBroadcastContent == "upcoming" {
 						log.Printf("%s match forward regex: %s", video.Id, video.Snippet.Title)
 						if msgForward, ok := s.mb.bot.msgForwards[forward.ChatID]; !ok {
 							log.Printf("error msgForwards map")
