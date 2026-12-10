@@ -154,7 +154,7 @@ func (s *WebhookHandler) processAPI() {
 			isPublished = true
 		}
 
-		if cache.IsScheduled == isScheduled && cache.IsPublished == isPublished && cache.Title.GetOrZero() == videoTitle {
+		if cache.IsScheduled == isScheduled && cache.IsPublished == isPublished && !cache.Title.IsNull() && cache.Title.GetOrZero() == videoTitle {
 			continue
 		}
 
@@ -447,7 +447,7 @@ func (s *WebhookHandler) handleWebhook(w http.ResponseWriter, r *http.Request) {
 			log.Printf("get cache failed: %v", err)
 			return
 		}
-		if cache != nil && cache.IsPublished && cache.Title.GetOrZero() == videoTitle {
+		if cache != nil && cache.IsPublished && !cache.Title.IsNull() && cache.Title.GetOrZero() == videoTitle {
 			log.Printf("already published %s: %s", videoId, videoTitle)
 			return
 		}
