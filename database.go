@@ -31,6 +31,7 @@ CREATE INDEX IF NOT EXISTS subscription_channel_id_idx ON subscription (channel_
 
 CREATE TABLE IF NOT EXISTS cache (
     video_id TEXT PRIMARY KEY NOT NULL,
+	title TEXT,
 	is_scheduled BOOLEAN DEFAULT FALSE NOT NULL,
 	is_published BOOLEAN DEFAULT FALSE NOT NULL,
 	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -152,13 +153,14 @@ func (d *DbHelper) GetTitleNullSubscriptions() (models.SubscriptionSlice, error)
 	return models.Subscriptions.Query(models.SelectWhere.Subscriptions.ChannelTitle.IsNull()).All(d.ctx, d.db)
 }
 
-func (d *DbHelper) UpsertCache(videoId string, isScheduled, isPublished bool) error {
+func (d *DbHelper) UpsertCache(videoId string, isScheduled, isPublished bool, title string) error {
 	_, err := models.Caches.Insert(&models.CacheSetter{
 		VideoID:     omit.From(videoId),
 		IsScheduled: omit.From(isScheduled),
 		IsPublished: omit.From(isPublished),
 		UpdatedAt:   omit.From(time.Now()),
-	}, im.OnConflict("video_id").DoUpdate(im.SetExcluded("is_scheduled", "is_published"))).Exec(d.ctx, d.db)
+		Title:       omitnull.From(title),
+	}, im.OnConflict("video_id").DoUpdate(im.SetExcluded("is_scheduled", "is_published", "title"))).Exec(d.ctx, d.db)
 	return err
 }
 

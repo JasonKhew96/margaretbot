@@ -154,12 +154,12 @@ func (s *WebhookHandler) processAPI() {
 			isPublished = true
 		}
 
-		if cache.IsScheduled == isScheduled && cache.IsPublished == isPublished {
+		if cache.IsScheduled == isScheduled && cache.IsPublished == isPublished && cache.Title.GetOrZero() == videoTitle {
 			continue
 		}
 
 		if cache == nil || cache.IsScheduled != isScheduled || cache.IsPublished != isPublished {
-			if err := s.mb.db.UpsertCache(videoId, isScheduled, isPublished); err != nil {
+			if err := s.mb.db.UpsertCache(videoId, isScheduled, isPublished, videoTitle); err != nil {
 				log.Printf("failed to update cache: %v", err)
 			}
 		}
@@ -447,12 +447,12 @@ func (s *WebhookHandler) handleWebhook(w http.ResponseWriter, r *http.Request) {
 			log.Printf("get cache failed: %v", err)
 			return
 		}
-		if cache != nil && cache.IsPublished {
+		if cache != nil && cache.IsPublished && cache.Title.GetOrZero() == videoTitle {
 			log.Printf("already published %s: %s", videoId, videoTitle)
 			return
 		}
 		if cache == nil {
-			if err := s.mb.db.UpsertCache(videoId, false, false); err != nil {
+			if err := s.mb.db.UpsertCache(videoId, false, false, videoTitle); err != nil {
 				log.Printf("unable to insert cache: %v", err)
 				return
 			}
