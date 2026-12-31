@@ -113,7 +113,7 @@ func (s *WebhookHandler) processAPI() {
 		publishedTime := video.Snippet.PublishedAt
 
 		cache, _ := s.mb.db.GetCache(videoId)
-		if cache != nil && cache.IsPublished {
+		if cache != nil && cache.IsPublished && video.Snippet.Title == cache.Title.GetOrZero() {
 			log.Printf("skip published %s: %s", videoId, videoTitle)
 			continue
 		}
