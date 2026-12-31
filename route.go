@@ -158,7 +158,7 @@ func (s *WebhookHandler) processAPI() {
 			continue
 		}
 
-		if cache == nil || cache.IsScheduled != isScheduled || cache.IsPublished != isPublished {
+		if cache == nil {
 			if err := s.mb.db.UpsertCache(videoId, isScheduled, isPublished, videoTitle); err != nil {
 				log.Printf("failed to update cache: %v", err)
 			}
